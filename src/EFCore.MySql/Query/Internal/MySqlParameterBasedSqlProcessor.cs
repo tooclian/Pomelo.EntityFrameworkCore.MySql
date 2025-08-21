@@ -25,17 +25,14 @@ namespace Pomelo.EntityFrameworkCore.MySql.Query.Internal
             _options = options;
         }
 
-        public override Expression Optimize(
-            Expression queryExpression,
-            IReadOnlyDictionary<string, object?> parametersValues,
-            out bool canCache)
+        public override Expression Process(Expression queryExpression, Dictionary<string, object?> parameters, out bool canCache)
         {
-            queryExpression = base.Optimize(queryExpression, parametersValues, out canCache);
+            queryExpression = base.Process(queryExpression, parameters, out canCache);
 
             if (_options.ServerVersion.Supports.MySqlBugLimit0Offset0ExistsWorkaround)
             {
                 queryExpression = new SkipTakeCollapsingExpressionVisitor(Dependencies.SqlExpressionFactory)
-                    .Process(queryExpression, parametersValues, out var canCache2);
+                    .Process(queryExpression, parameters, out var canCache2);
 
                 canCache &= canCache2;
             }
@@ -49,7 +46,7 @@ namespace Pomelo.EntityFrameworkCore.MySql.Query.Internal
             queryExpression = new MySqlParameterInliningExpressionVisitor(
                 Dependencies.TypeMappingSource,
                 Dependencies.SqlExpressionFactory,
-                _options).Process(queryExpression, parametersValues, out var canCache3);
+                _options).Process(queryExpression, parameters, out var canCache3);
 
             canCache &= canCache3;
 
@@ -59,17 +56,12 @@ namespace Pomelo.EntityFrameworkCore.MySql.Query.Internal
             return queryExpression;
         }
 
-        /// <inheritdoc />
-        protected override Expression ProcessSqlNullability(
-            Expression queryExpression,
-            IReadOnlyDictionary<string, object?> parametersValues,
-            out bool canCache)
+        protected override Expression ProcessSqlNullability(Expression queryExpression, CacheSafeParameterFacade parametersFacade)
         {
             Check.NotNull(queryExpression, nameof(queryExpression));
-            Check.NotNull(parametersValues, nameof(parametersValues));
 
             queryExpression = new MySqlSqlNullabilityProcessor(Dependencies, Parameters)
-                .Process(queryExpression, parametersValues, out canCache);
+                .Process(queryExpression, parametersFacade);
 
             return queryExpression;
         }

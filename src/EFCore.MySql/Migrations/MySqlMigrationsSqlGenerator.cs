@@ -1247,12 +1247,12 @@ DEALLOCATE PREPARE __pomelo_SqlExprExecute;
             }
         }
 
-        protected virtual (string matchType, string matchLen) GetColumBaseTypeAndLength(
+        protected virtual (string MatchType, string MatchLen) GetColumBaseTypeAndLength(
             ColumnOperation operation,
             IModel model)
             => GetColumBaseTypeAndLength(operation.Schema, operation.Table, operation.Name, operation, model);
 
-        protected virtual (string matchType, string matchLen) GetColumBaseTypeAndLength(
+        protected virtual (string MatchType, string MatchLen) GetColumBaseTypeAndLength(
             string schema,
             string table,
             string name,

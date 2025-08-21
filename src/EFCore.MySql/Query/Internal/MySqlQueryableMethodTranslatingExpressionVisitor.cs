@@ -59,16 +59,16 @@ public class MySqlQueryableMethodTranslatingExpressionVisitor : RelationalQuerya
     protected override bool IsNaturallyOrdered(SelectExpression selectExpression)
     {
         return selectExpression is
-               {
-                   Tables: [var mainTable, ..],
-                   Orderings:
+        {
+            Tables: [var mainTable, ..],
+            Orderings:
                    [
-                       {
-                           Expression: ColumnExpression { Name: "key", TableAlias: var orderingTable } orderingColumn,
-                           IsAscending: true
-                       }
+                   {
+                       Expression: ColumnExpression { Name: "key", TableAlias: var orderingTable } orderingColumn,
+                       IsAscending: true
+                   }
                    ]
-               }
+        }
                && orderingTable == mainTable.Alias
                && IsJsonEachKeyColumn(selectExpression, orderingColumn);
 
@@ -80,38 +80,43 @@ public class MySqlQueryableMethodTranslatingExpressionVisitor : RelationalQuerya
                        && IsJsonEachKeyColumn(subquery, projectedColumn)));
     }
 
-    protected override bool IsValidSelectExpressionForExecuteDelete(
-        SelectExpression selectExpression,
-        StructuralTypeShaperExpression shaper,
-        [NotNullWhen(true)] out TableExpression tableExpression)
+    //protected override bool IsValidSelectExpressionForExecuteDelete(
+    //    SelectExpression selectExpression,
+    //    StructuralTypeShaperExpression shaper,
+    //    [NotNullWhen(true)] out TableExpression tableExpression)
+    //{
+    //    if (selectExpression.Offset == null
+    //        && selectExpression.GroupBy.Count == 0
+    //        && selectExpression.Having == null
+    //        && (selectExpression.Tables.Count == 1 || selectExpression.Orderings.Count == 0))
+    //    {
+    //        TableExpressionBase table;
+    //        if (selectExpression.Tables.Count == 1)
+    //        {
+    //            table = selectExpression.Tables[0];
+    //        }
+    //        else
+    //        {
+    //            var projectionBindingExpression = (ProjectionBindingExpression)shaper.ValueBufferExpression;
+    //            var entityProjectionExpression = (StructuralTypeProjectionExpression)selectExpression.GetProjection(projectionBindingExpression);
+    //            var column = entityProjectionExpression.BindProperty(shaper.StructuralType.GetProperties().First());
+    //            table = selectExpression.GetTable(column).UnwrapJoin();
+    //        }
+
+    //        if (table is TableExpression te)
+    //        {
+    //            tableExpression = te;
+    //            return true;
+    //        }
+    //    }
+
+    //    tableExpression = null;
+    //    return false;
+    //}
+
+    protected override bool IsValidSelectExpressionForExecuteDelete(SelectExpression selectExpression)
     {
-        if (selectExpression.Offset == null
-            && selectExpression.GroupBy.Count == 0
-            && selectExpression.Having == null
-            && (selectExpression.Tables.Count == 1 || selectExpression.Orderings.Count == 0))
-        {
-            TableExpressionBase table;
-            if (selectExpression.Tables.Count == 1)
-            {
-                table = selectExpression.Tables[0];
-            }
-            else
-            {
-                var projectionBindingExpression = (ProjectionBindingExpression)shaper.ValueBufferExpression;
-                var entityProjectionExpression = (StructuralTypeProjectionExpression)selectExpression.GetProjection(projectionBindingExpression);
-                var column = entityProjectionExpression.BindProperty(shaper.StructuralType.GetProperties().First());
-                table = selectExpression.GetTable(column).UnwrapJoin();
-            }
-
-            if (table is TableExpression te)
-            {
-                tableExpression = te;
-                return true;
-            }
-        }
-
-        tableExpression = null;
-        return false;
+        return base.IsValidSelectExpressionForExecuteDelete(selectExpression);
     }
 
     protected override bool IsValidSelectExpressionForExecuteUpdate(
@@ -194,9 +199,9 @@ public class MySqlQueryableMethodTranslatingExpressionVisitor : RelationalQuerya
                 Tables:
                 [
                     MySqlJsonTableExpression
-                    {
-                        Name: "JSON_TABLE", Schema: null, IsBuiltIn: true, JsonExpression: var jsonArrayColumn
-                    } jsonEachExpression
+                {
+                    Name: "JSON_TABLE", Schema: null, IsBuiltIn: true, JsonExpression: var jsonArrayColumn
+                } jsonEachExpression
                 ],
                 GroupBy: [],
                 Having: null,

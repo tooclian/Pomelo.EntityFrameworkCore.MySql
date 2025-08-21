@@ -692,5 +692,10 @@ namespace Pomelo.EntityFrameworkCore.MySql.Query.ExpressionVisitors.Internal
                     throw new UnreachableException();
             }
         }
+
+        protected override Expression VisitRightJoin(RightJoinExpression rightJoinExpression)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

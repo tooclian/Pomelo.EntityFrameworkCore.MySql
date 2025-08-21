@@ -11,7 +11,6 @@ using JetBrains.Annotations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Scaffolding;
 using Microsoft.EntityFrameworkCore.Scaffolding.Metadata;
@@ -334,7 +333,7 @@ AND
             return sequences;
         }
 
-            private const string GetColumnsQuery = @"SELECT
+        private const string GetColumnsQuery = @"SELECT
 	`COLUMN_NAME`,
     `ORDINAL_POSITION`,
     `COLUMN_DEFAULT`,
@@ -409,7 +408,7 @@ ORDER BY
                             // This ensures, that e.g. the `json` alias for the `longtext` type for MariaDB databases will be added to the
                             // model as `json` instead of as `longtext`.
                             columnType = columnTypeOverrides.TryGetValue(name, out var columnTypeOverride)
-                                ? columnTypeOverride((dataType: dataType, charset: charset, collation: collation))
+                                ? columnTypeOverride((DataType: dataType, Charset: charset, Collation: collation))
                                 : columnType;
 
                             // MySQL enforces the `utf8mb4` charset and `utf8mb4_bin` collation for `json` columns and MariaDB will use them
@@ -848,7 +847,7 @@ ORDER BY
                 //
 
                 var fullTextIndexes = table.Indexes
-                    .Where(i => ((bool?) i[MySqlAnnotationNames.FullTextIndex]).GetValueOrDefault())
+                    .Where(i => ((bool?)i[MySqlAnnotationNames.FullTextIndex]).GetValueOrDefault())
                     .ToList();
 
                 if (fullTextIndexes.Any())
@@ -932,7 +931,7 @@ ORDER BY
                             }
                             if (referencedTable != null)
                             {
-                                var fkInfo = new DatabaseForeignKey {Name = reader.GetString(0), OnDelete = ConvertToReferentialAction(reader.GetString(4)), Table = table, PrincipalTable = referencedTable};
+                                var fkInfo = new DatabaseForeignKey { Name = reader.GetString(0), OnDelete = ConvertToReferentialAction(reader.GetString(4)), Table = table, PrincipalTable = referencedTable };
                                 foreach (var pair in reader.GetString(3).Split(','))
                                 {
                                     fkInfo.Columns.Add(table.Columns.Single(y =>
@@ -958,11 +957,11 @@ FROM `INFORMATION_SCHEMA`.`CHECK_CONSTRAINTS` as `c`
 INNER JOIN `INFORMATION_SCHEMA`.`TABLE_CONSTRAINTS` as `t` on `t`.`CONSTRAINT_CATALOG` = `c`.`CONSTRAINT_CATALOG` and `t`.`CONSTRAINT_SCHEMA` = `c`.`CONSTRAINT_SCHEMA` and `t`.`CONSTRAINT_NAME` = `c`.`CONSTRAINT_NAME`
 WHERE `t`.`TABLE_SCHEMA` = '{0}' AND `t`.`CONSTRAINT_SCHEMA` = `t`.`TABLE_SCHEMA` AND `t`.`TABLE_NAME` = '{1}';";
 
-        protected virtual Dictionary<string, Func<(string dataType, string charset, string collation), string>> GetColumnTypeOverrides(
+        protected virtual Dictionary<string, Func<(string DataType, string Charset, string Collation), string>> GetColumnTypeOverrides(
             DbConnection connection,
             DatabaseTable table)
         {
-            var columnTypeOverrides = new Dictionary<string, Func<(string dataType, string charset, string collation), string>>();
+            var columnTypeOverrides = new Dictionary<string, Func<(string DataType, string Charset, string Collation), string>>();
 
             // For MariaDB. the `json` type is just an alias for `longtext`.
             // In newer versions however, it adds a json_valid(`columnName`) check constraint when a column was created with the type
@@ -988,10 +987,10 @@ WHERE `t`.`TABLE_SCHEMA` = '{0}' AND `t`.`CONSTRAINT_SCHEMA` = `t`.`TABLE_SCHEMA
                     {
                         columnTypeOverrides.TryAdd(
                             match.Groups["columnName"].Value,
-                            t => t.charset == "utf8mb4" &&
-                                 t.collation == "utf8mb4_bin"
+                            t => t.Charset == "utf8mb4" &&
+                                 t.Collation == "utf8mb4_bin"
                                 ? "json"
-                                : t.dataType);
+                                : t.DataType);
                     }
                 }
             }

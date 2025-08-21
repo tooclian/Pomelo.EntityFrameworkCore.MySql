@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using JetBrains.Annotations;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using CA = System.Diagnostics.CodeAnalysis;
 
 namespace Microsoft.EntityFrameworkCore.Utilities
@@ -15,7 +14,7 @@ namespace Microsoft.EntityFrameworkCore.Utilities
     internal static class Check
     {
         [ContractAnnotation("value:null => halt")]
-        public static T NotNull<T>([NoEnumeration] T value, [InvokerParameterName] [NotNull] string parameterName)
+        public static T NotNull<T>([NoEnumeration] T value, [InvokerParameterName][NotNull] string parameterName)
         {
 #pragma warning disable IDE0041 // Use 'is null' check
             if (ReferenceEquals(value, null))
@@ -30,7 +29,7 @@ namespace Microsoft.EntityFrameworkCore.Utilities
         }
 
         [ContractAnnotation("value:null => halt")]
-        public static IReadOnlyList<T> NotEmpty<T>(IReadOnlyList<T> value, [InvokerParameterName] [NotNull] string parameterName)
+        public static IReadOnlyList<T> NotEmpty<T>(IReadOnlyList<T> value, [InvokerParameterName][NotNull] string parameterName)
         {
             NotNull(value, parameterName);
 
@@ -38,14 +37,14 @@ namespace Microsoft.EntityFrameworkCore.Utilities
             {
                 NotEmpty(parameterName, nameof(parameterName));
 
-                throw new ArgumentException(AbstractionsStrings.CollectionArgumentIsEmpty(parameterName));
+                throw new ArgumentException(parameterName);
             }
 
             return value;
         }
 
         [ContractAnnotation("value:null => halt")]
-        public static string NotEmpty(string value, [InvokerParameterName] [NotNull] string parameterName)
+        public static string NotEmpty(string value, [InvokerParameterName][NotNull] string parameterName)
         {
             Exception e = null;
             if (value is null)
@@ -54,7 +53,7 @@ namespace Microsoft.EntityFrameworkCore.Utilities
             }
             else if (value.Trim().Length == 0)
             {
-                e = new ArgumentException(AbstractionsStrings.ArgumentIsEmpty(parameterName));
+                e = new ArgumentException(parameterName);
             }
 
             if (e != null)
@@ -67,20 +66,20 @@ namespace Microsoft.EntityFrameworkCore.Utilities
             return value;
         }
 
-        public static string NullButNotEmpty(string value, [InvokerParameterName] [NotNull] string parameterName)
+        public static string NullButNotEmpty(string value, [InvokerParameterName][NotNull] string parameterName)
         {
             if (!(value is null)
                 && value.Length == 0)
             {
                 NotEmpty(parameterName, nameof(parameterName));
 
-                throw new ArgumentException(AbstractionsStrings.ArgumentIsEmpty(parameterName));
+                throw new ArgumentException(parameterName);
             }
 
             return value;
         }
 
-        public static IReadOnlyList<T> HasNoNulls<T>(IReadOnlyList<T> value, [InvokerParameterName] [NotNull] string parameterName)
+        public static IReadOnlyList<T> HasNoNulls<T>(IReadOnlyList<T> value, [InvokerParameterName][NotNull] string parameterName)
             where T : class
         {
             NotNull(value, parameterName);
@@ -97,7 +96,7 @@ namespace Microsoft.EntityFrameworkCore.Utilities
 
         public static IReadOnlyList<string> HasNoEmptyElements(
             IReadOnlyList<string> value,
-            [InvokerParameterName] [NotNull] string parameterName)
+            [InvokerParameterName][NotNull] string parameterName)
         {
             NotNull(value, parameterName);
 
@@ -105,7 +104,7 @@ namespace Microsoft.EntityFrameworkCore.Utilities
             {
                 NotEmpty(parameterName, nameof(parameterName));
 
-                throw new ArgumentException(AbstractionsStrings.CollectionArgumentHasEmptyElements(parameterName));
+                throw new ArgumentException(parameterName);
             }
 
             return value;
@@ -113,7 +112,7 @@ namespace Microsoft.EntityFrameworkCore.Utilities
 
         public static TEnum? EnumValue<TEnum>(
             TEnum? value,
-            [InvokerParameterName] [NotNull] string parameterName)
+            [InvokerParameterName][NotNull] string parameterName)
             where TEnum : struct
         {
             NotNull(value, parameterName);
@@ -123,7 +122,7 @@ namespace Microsoft.EntityFrameworkCore.Utilities
 
         public static TEnum? NullOrEnumValue<TEnum>(
             TEnum? value,
-            [InvokerParameterName] [NotNull] string parameterName)
+            [InvokerParameterName][NotNull] string parameterName)
             where TEnum : struct
         {
             if (value is not null)

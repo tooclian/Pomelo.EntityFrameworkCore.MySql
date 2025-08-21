@@ -348,7 +348,7 @@ namespace Pomelo.EntityFrameworkCore.MySql.Update.Internal
         public override void PrependEnsureAutocommit(StringBuilder commandStringBuilder)
             => commandStringBuilder.Insert(0, $"SET AUTOCOMMIT = 1{SqlGenerationHelper.StatementTerminator}{Environment.NewLine}");
 
-        private static (string tableName, string schema) GetTableNameAndSchema(IColumnModification modification, IProperty property)
+        private static (string TableName, string Schema) GetTableNameAndSchema(IColumnModification modification, IProperty property)
         {
             if (modification.Column?.Table is { } table)
             {
