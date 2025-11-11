@@ -1,4 +1,4 @@
-﻿// Copyright (c) Pomelo Foundation. All rights reserved.
+// Copyright (c) Pomelo Foundation. All rights reserved.
 // Licensed under the MIT. See LICENSE in the project root for license information.
 
 #nullable enable
@@ -56,14 +56,24 @@ namespace Pomelo.EntityFrameworkCore.MySql.Query.Internal
             return queryExpression;
         }
 
-        protected override Expression ProcessSqlNullability(Expression queryExpression, CacheSafeParameterFacade parametersFacade)
+        //protected override Expression ProcessSqlNullability(Expression queryExpression, CacheSafeParameterFacade parametersFacade)
+        //{
+        //    Check.NotNull(queryExpression, nameof(queryExpression));
+
+        //    queryExpression = new MySqlSqlNullabilityProcessor(Dependencies, Parameters)
+        //        .Process(queryExpression, parametersFacade);
+
+        //    return queryExpression;
+        //}
+
+        protected override Expression ProcessSqlNullability(Expression queryExpression, ParametersCacheDecorator decorator)
         {
             Check.NotNull(queryExpression, nameof(queryExpression));
 
             queryExpression = new MySqlSqlNullabilityProcessor(Dependencies, Parameters)
-                .Process(queryExpression, parametersFacade);
+                .Process(queryExpression, decorator);
 
-            return queryExpression;
+            return base.ProcessSqlNullability(queryExpression, decorator);
         }
     }
 }
