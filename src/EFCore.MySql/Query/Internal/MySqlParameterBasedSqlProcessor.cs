@@ -73,7 +73,7 @@ namespace Pomelo.EntityFrameworkCore.MySql.Query.Internal
             queryExpression = new MySqlSqlNullabilityProcessor(Dependencies, Parameters)
                 .Process(queryExpression, decorator);
 
-            return base.ProcessSqlNullability(queryExpression, decorator);
+            return queryExpression;
         }
     }
 }
